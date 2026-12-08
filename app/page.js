@@ -249,6 +249,18 @@ function saveCachedPages(bookObj, pages) {
 
 // ================= MAIN PAGE COMPONENT =================
 export default function DadokNotePage() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [splashFading, setSplashFading] = useState(false);
+
+  useEffect(() => {
+    const timer1 = setTimeout(() => setSplashFading(true), 1800);
+    const timer2 = setTimeout(() => setShowSplash(false), 2200);
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+    };
+  }, []);
+
   const todayYmd = useMemo(() => getLocalDateStr(0), []);
 
   // Persisted states
@@ -1611,6 +1623,40 @@ export default function DadokNotePage() {
       onPointerDown={unlockAudio}
       className="min-h-screen bg-[#FAF7F2] text-gray-800 flex flex-col"
     >
+      {/* App Launch Splash Screen */}
+      {showSplash && (
+        <div
+          onClick={() => setShowSplash(false)}
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FAF7F2] select-none transition-opacity duration-400 ${
+            splashFading ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        >
+          <div className="flex flex-col items-center justify-center space-y-4 px-6 text-center animate-fadeIn">
+            {/* Book Icon Tile */}
+            <div className="w-20 h-20 rounded-3xl bg-[#3A3835] text-white flex items-center justify-center shadow-xl border-2 border-white/20">
+              <BookOpen size={40} className="text-[#E07A5F]" />
+            </div>
+
+            {/* Title & Subtitle */}
+            <div className="space-y-1.5">
+              <h1 className="text-3xl font-black tracking-tight text-[#3A3835] leading-none">
+                다독다독
+              </h1>
+              <p className="text-xs font-extrabold text-[#E07A5F] tracking-widest uppercase">
+                Reading &amp; Study Note
+              </p>
+            </div>
+
+            {/* Bottom dot indicator / badge */}
+            <div className="pt-2">
+              <span className="inline-block rounded-full bg-[#3A3835]/8 text-[#3A3835]/70 px-3.5 py-1 text-[11px] font-bold">
+                우리 아이 독서 · 학습 기록장
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[90] rounded-full bg-[#3A3835] text-white px-4 py-2.5 text-xs font-extrabold shadow-xl whitespace-nowrap">
