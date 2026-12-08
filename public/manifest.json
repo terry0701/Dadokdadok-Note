@@ -1,0 +1,18 @@
+{
+  "name": "다독다독 | Reading & Study Note",
+  "short_name": "다독다독",
+  "description": "독서 기록, 매일 학습, 포트폴리오, 도서관 대출·반납 관리 노트",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#3A3835",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
