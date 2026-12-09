@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X, Camera, Keyboard, ZoomIn, ZoomOut, Disc3, BookOpen } from "lucide-react";
-import { playScanBeep, unlockAudio } from "@/lib/sound";
+import { unlockAllBarcodeAudio, triggerScanBeep, schedulePostCameraAudioWake } from "@/lib/barcodeSound";
 
 function normalizeIsbn13(raw) {
   const digits = String(raw || "").replace(/[^0-9]/g, "");
@@ -91,7 +91,7 @@ export default function BarcodeScanner({
       stopCamera();
       return;
     }
-    unlockAudio();
+    unlockAllBarcodeAudio(true);
 
     let cancelled = false;
     lastAcceptedRef.current = { code: "", time: 0 };
@@ -164,6 +164,7 @@ export default function BarcodeScanner({
         if (!video) return;
         video.srcObject = stream;
         await video.play();
+        schedulePostCameraAudioWake();
         setStatusText("ISBN(978/979) 바코드를 빨간 선에 맞춰주세요");
 
         const scanFrame = async () => {
@@ -213,7 +214,7 @@ export default function BarcodeScanner({
                     if (candidateRef.current.count >= 2) {
                       candidateRef.current = { code: "", count: 0, time: 0 };
                       lastAcceptedRef.current = { code: validCode, time: now };
-                      playScanBeep();
+                      triggerScanBeep();
                       if (navigator.vibrate) navigator.vibrate(60);
                       onScanRef.current?.(validCode);
                       if (!continuous) {
@@ -275,7 +276,7 @@ export default function BarcodeScanner({
 
   const handleManualSubmit = (e) => {
     e.preventDefault();
-    unlockAudio();
+    unlockAllBarcodeAudio(true);
     const trimmed = manualCode.trim();
     if (!trimmed) return;
     setManualCode("");
@@ -289,7 +290,7 @@ export default function BarcodeScanner({
   if (!isOpen) return null;
 
   return (
-    <div onTouchStart={unlockAudio} onPointerDown={unlockAudio} className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white">
+    <div onTouchStart={() => unlockAllBarcodeAudio(false)} onPointerDown={() => unlockAllBarcodeAudio(false)} className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white">
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-safe-top py-3.5 bg-black/60">
         <div>

@@ -40,6 +40,12 @@ import {
   playDiriringSound,
   playFailSound,
 } from "@/lib/sound";
+import {
+  unlockAllBarcodeAudio,
+  triggerScanBeep,
+  triggerScanSuccess,
+  triggerScanFail,
+} from "@/lib/barcodeSound";
 
 // ================= CONSTANTS & CATEGORIES =================
 const INPUT_CATEGORIES = [
@@ -1268,20 +1274,23 @@ export default function DadokNotePage() {
             (l.title || "").replace(/\s+/g, "").toLowerCase().includes(normQuery)
         );
         if (match) {
+          const beepAt = await triggerScanBeep();
+          const returnedStamp = new Date().toISOString();
           setLoans((prev) =>
             prev.map((l) =>
               l.id === match.id
-                ? { ...l, is_returned: true, returned_at: new Date().toISOString() }
+                ? { ...l, is_returned: true, returned_at: returnedStamp }
                 : l
             )
           );
-          playDiriringSound();
+          await triggerScanSuccess(beepAt);
           setLibScanStatus({
             type: "success",
-            text: `반납 체크 완료! [${match.title}]`,
+            text: `반납 완료! [${match.title}] (반납 완료 목록에 저장됨)`,
           });
         } else {
-          playFailSound();
+          const beepAt = await triggerScanBeep();
+          await triggerScanFail(beepAt);
           setLibScanStatus({
             type: "warning",
             text: `대출 목록에서 찾지 못했어요 (${raw})`,
@@ -1305,7 +1314,8 @@ export default function DadokNotePage() {
       });
       const sessionKey = isIsbnInput ? cleanCode : `title:${normQuery}`;
       if (duplicate || sessionScannedRef.current.has(sessionKey)) {
-        playFailSound();
+        const beepAt = await triggerScanBeep();
+        await triggerScanFail(beepAt);
         setLibScanStatus({
           type: "warning",
           text: `이미 대출 목록에 있어요: ${duplicate?.title || queryText}`,
@@ -1425,20 +1435,23 @@ export default function DadokNotePage() {
         });
       } else if (matches.length >= 1) {
         const match = matches[0];
+        const beepAt = await triggerScanBeep();
+        const returnedStamp = new Date().toISOString();
         setLoans((prev) =>
           prev.map((l) =>
             l.id === match.id
-              ? { ...l, is_returned: true, returned_at: new Date().toISOString() }
+              ? { ...l, is_returned: true, returned_at: returnedStamp }
               : l
           )
         );
-        playDiriringSound();
+        await triggerScanSuccess(beepAt);
         setLibScanStatus({
           type: "success",
-          text: `반납 체크 완료! [${match.title}]`,
+          text: `반납 완료! [${match.title}]`,
         });
       } else {
-        playFailSound();
+        const beepAt = await triggerScanBeep();
+        await triggerScanFail(beepAt);
         setLibScanStatus(null);
         setLibScanAlert({
           kind: "return_not_found",
